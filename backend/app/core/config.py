@@ -6,6 +6,10 @@ class Settings(BaseSettings):
     APP_NAME: str
     DATABASE_URL: str
 
+    ADMIN_USERNAME: str
+    ADMIN_EMAIL: str
+    ADMIN_PASSWORD: str
+
     SECRET_KEY: str
     ALGORITHM: str
 
