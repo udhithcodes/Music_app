@@ -6,6 +6,7 @@ from app.api.v1.auth import router as auth_router
 from app.api.v1.users import router as users_router
 from app.api.v1.creators import router as creators_router
 from app.api.v1.albums import router as albums_router
+from app.api.v1 import songs
 
 
 app = FastAPI(
@@ -35,3 +36,8 @@ def health():
     return {
         "status": "healthy"
     }
+
+app.include_router(
+    songs.router,
+    prefix="/api/v1",
+)
