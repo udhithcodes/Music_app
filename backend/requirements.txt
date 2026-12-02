@@ -16,3 +16,7 @@ email-validator
 
 pytest
 httpx
+supabase
+
+python-multipart
+supabase

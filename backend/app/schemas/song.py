@@ -2,6 +2,14 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from pydantic import BaseModel
+
+
+class SongPlaybackResponse(BaseModel):
+    song_id: int
+    playback_url: str
+    expires_in_seconds: int
+
 
 class SongCreate(BaseModel):
     title: str = Field(min_length=2, max_length=150)
