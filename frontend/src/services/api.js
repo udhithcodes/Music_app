@@ -1,6 +1,6 @@
 // API Service communicating with the FastAPI backend
 
-const API_BASE = ''; // Relies on Vite proxy to http://localhost:8000
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
 export const getAuthHeaders = (includeJsonContentType = true) => {
   const token = localStorage.getItem('token');
