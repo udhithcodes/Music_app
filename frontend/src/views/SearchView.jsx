@@ -97,7 +97,7 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
             placeholder="Type artist, song, album, genre, or lyrics..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            autoFocus
+            autoFocus={typeof window !== 'undefined' && window.innerWidth > 768}
           />
           {searchQuery && (
             <button
