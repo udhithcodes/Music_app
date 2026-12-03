@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useMusicData } from '../context/MusicDataContext';
 import { useAuth } from '../context/AuthContext';
 import { authAPI } from '../services/api';
 import {
-  Users,
+  Disc,
   Music,
   AlertTriangle,
   CheckCircle,
@@ -14,17 +14,19 @@ import {
   Check,
   Radio,
   Shield,
+  AlertCircle,
 } from 'lucide-react';
 
 export const AdminDashboardView = () => {
-  const { songs, albums, flags, resolveFlag, deleteSong } = useMusicData();
-  const { backendHealth, checkHealth } = useAuth();
+  const { songs, albums, flags, resolveFlag, deleteSong, deleteAlbum, refreshCatalog } = useMusicData();
+  const { backendHealth, checkHealth, isAdmin } = useAuth();
 
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'flags' | 'songs' | 'system'
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'songs' | 'system'
   const [rootData, setRootData] = useState(null);
   const [loadingHealth, setLoadingHealth] = useState(false);
+  const [actionError, setActionError] = useState(null);
 
-  const fetchSystemData = async () => {
+  const fetchSystemData = useCallback(async () => {
     setLoadingHealth(true);
     try {
       const [, rootRes] = await Promise.all([
@@ -35,16 +37,68 @@ export const AdminDashboardView = () => {
     } finally {
       setLoadingHealth(false);
     }
-  };
-
-  useEffect(() => {
-    fetchSystemData();
   }, []);
 
-  // Demo user statistics
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      if (!active) return;
+      await fetchSystemData();
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [fetchSystemData]);
+
+  if (!isAdmin) {
+    return (
+      <div className="view-container admin-dashboard-view">
+        <div className="empty-results-box">
+          <Shield size={44} color="#10b981" />
+          <h2>Administrator Access Required</h2>
+          <p>Sign in with an ADMIN account to moderate content and inspect platform status.</p>
+        </div>
+      </div>
+    );
+  }
+
   const totalStreams = songs.reduce((sum, s) => sum + (s.plays || 0), 0);
-  const totalRatings = songs.reduce((sum, s) => sum + (s.ratingCount || 0), 0);
+  const songsWithAudio = songs.filter((s) => s.hasAudio).length;
+  const uniqueCreators = new Set([
+    ...songs.map((s) => s.creator_id),
+    ...albums.map((a) => a.creator_id),
+  ]).size;
   const flaggedSongsCount = songs.filter((s) => s.flagged).length;
+
+  const handleDeleteSong = async (song) => {
+    if (!confirm(`Admin action: Permanently deactivate track "${song.name}"?`)) return;
+    setActionError(null);
+    try {
+      await deleteSong(song.id);
+    } catch (err) {
+      setActionError(err.message || 'Failed to delete song.');
+    }
+  };
+
+  const handleDeleteAlbum = async (album) => {
+    if (!confirm(`Admin action: Permanently delete album "${album.name}"?`)) return;
+    setActionError(null);
+    try {
+      await deleteAlbum(album.id);
+    } catch (err) {
+      setActionError(err.message || 'Failed to delete album.');
+    }
+  };
+
+  const handleResolveFlag = async (flagId, action) => {
+    setActionError(null);
+    try {
+      await resolveFlag(flagId, action);
+    } catch (err) {
+      setActionError(err.message || 'Failed to resolve flag.');
+    }
+  };
 
   return (
     <div className="view-container admin-dashboard-view">
@@ -56,7 +110,7 @@ export const AdminDashboardView = () => {
             <span className="admin-role-tag">SYSTEM ADMINISTRATOR</span>
           </div>
           <p className="view-subtitle">
-            Platform governance, metrics, flagged content moderation queue, and system infrastructure.
+            Platform governance, catalog management, flagged content moderation queue, and backend health.
           </p>
         </div>
 
@@ -66,35 +120,43 @@ export const AdminDashboardView = () => {
           onClick={() => {
             checkHealth();
             fetchSystemData();
+            refreshCatalog();
           }}
           disabled={loadingHealth}
         >
           <RefreshCw size={16} className={loadingHealth ? 'spin' : ''} />
-          <span>Refresh Metrics</span>
+          <span>Refresh Data</span>
         </button>
       </div>
 
+      {actionError && (
+        <div className="auth-alert error mb-4">
+          <AlertCircle size={18} />
+          <span>{actionError}</span>
+        </div>
+      )}
+
       {/* KPI Stats Grid */}
       <div className="stats-kpi-grid">
-        <div className="kpi-card">
-          <div className="kpi-icon-wrap emerald">
-            <Users size={24} />
-          </div>
-          <div className="kpi-meta">
-            <span className="kpi-label">Registered Accounts</span>
-            <strong className="kpi-value">124</strong>
-            <span className="kpi-sub">34 Creators • 1 Admin</span>
-          </div>
-        </div>
-
         <div className="kpi-card">
           <div className="kpi-icon-wrap blue">
             <Music size={24} />
           </div>
           <div className="kpi-meta">
-            <span className="kpi-label">Total Audio Tracks</span>
+            <span className="kpi-label">Active Catalog Tracks</span>
             <strong className="kpi-value">{songs.length}</strong>
-            <span className="kpi-sub">{albums.length} Albums</span>
+            <span className="kpi-sub">{songsWithAudio} with MP3 audio</span>
+          </div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-icon-wrap emerald">
+            <Disc size={24} />
+          </div>
+          <div className="kpi-meta">
+            <span className="kpi-label">Published Albums</span>
+            <strong className="kpi-value">{albums.length}</strong>
+            <span className="kpi-sub">{uniqueCreators} active creators</span>
           </div>
         </div>
 
@@ -103,9 +165,9 @@ export const AdminDashboardView = () => {
             <Radio size={24} />
           </div>
           <div className="kpi-meta">
-            <span className="kpi-label">Total Streams Played</span>
+            <span className="kpi-label">Session Streams</span>
             <strong className="kpi-value">{totalStreams.toLocaleString()}</strong>
-            <span className="kpi-sub">{totalRatings} user reviews</span>
+            <span className="kpi-sub">API: {backendHealth}</span>
           </div>
         </div>
 
@@ -142,7 +204,7 @@ export const AdminDashboardView = () => {
           className={`admin-tab-btn ${activeTab === 'system' ? 'active' : ''}`}
           onClick={() => setActiveTab('system')}
         >
-          FastAPI & Database Health
+          FastAPI & Infrastructure Health
         </button>
       </div>
 
@@ -153,7 +215,7 @@ export const AdminDashboardView = () => {
             <div>
               <h3 className="section-title">Flagged Content Moderation Queue</h3>
               <p className="section-subtitle">
-                Reports submitted by listeners. Review flags, dismiss reports, or delete violating tracks.
+                Reports submitted by listeners. Dismiss reports or permanently deactivate violating tracks.
               </p>
             </div>
           </div>
@@ -188,7 +250,7 @@ export const AdminDashboardView = () => {
                         </div>
                       ) : (
                         <div className="flag-song-preview">
-                          <p>Unknown or removed content (ID: {flag.songId})</p>
+                          <p>Removed or unavailable content (ID: {flag.songId})</p>
                         </div>
                       )}
 
@@ -203,7 +265,7 @@ export const AdminDashboardView = () => {
                       <button
                         type="button"
                         className="btn-secondary"
-                        onClick={() => resolveFlag(flag.id, 'dismiss')}
+                        onClick={() => handleResolveFlag(flag.id, 'dismiss')}
                       >
                         <Check size={16} /> Dismiss Flag (Keep Content)
                       </button>
@@ -213,7 +275,7 @@ export const AdminDashboardView = () => {
                         className="btn-danger"
                         onClick={() => {
                           if (confirm('Permanently remove this content from BeatStream?')) {
-                            resolveFlag(flag.id, 'remove_content');
+                            handleResolveFlag(flag.id, 'remove_content');
                           }
                         }}
                       >
@@ -233,12 +295,12 @@ export const AdminDashboardView = () => {
         <section className="admin-section">
           <div className="section-header-row">
             <div>
-              <h3 className="section-title">All Catalog Content</h3>
-              <p className="section-subtitle">Manage or remove any song or album on the platform</p>
+              <h3 className="section-title">All Catalog Tracks ({songs.length})</h3>
+              <p className="section-subtitle">Deactivate or remove any track on the platform</p>
             </div>
           </div>
 
-          <div className="songs-table-container">
+          <div className="songs-table-container mb-4">
             <table className="songs-table">
               <thead>
                 <tr>
@@ -246,7 +308,7 @@ export const AdminDashboardView = () => {
                   <th>Track Title</th>
                   <th>Artist</th>
                   <th>Album</th>
-                  <th>Rating</th>
+                  <th>Audio</th>
                   <th>Flagged</th>
                   <th style={{ width: '90px' }}>Remove</th>
                 </tr>
@@ -261,7 +323,13 @@ export const AdminDashboardView = () => {
                     </td>
                     <td>{song.artist}</td>
                     <td>{song.albumName}</td>
-                    <td>★ {song.rating.toFixed(1)}</td>
+                    <td>
+                      {song.hasAudio ? (
+                        <span className="status-ok-pill">MP3</span>
+                      ) : (
+                        <span className="meta-pill">None</span>
+                      )}
+                    </td>
                     <td>
                       {song.flagged ? (
                         <span className="status-flag-pill">Flagged</span>
@@ -274,11 +342,53 @@ export const AdminDashboardView = () => {
                         type="button"
                         className="row-action-icon text-red"
                         title="Delete track"
-                        onClick={() => {
-                          if (confirm(`Admin action: Delete track "${song.name}"?`)) {
-                            deleteSong(song.id);
-                          }
-                        }}
+                        onClick={() => handleDeleteSong(song)}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="section-header-row mt-4">
+            <div>
+              <h3 className="section-title">All Published Albums ({albums.length})</h3>
+              <p className="section-subtitle">Manage or delete albums across all creators</p>
+            </div>
+          </div>
+
+          <div className="songs-table-container">
+            <table className="songs-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Album Name</th>
+                  <th>Artist</th>
+                  <th>Release Date</th>
+                  <th>Creator ID</th>
+                  <th style={{ width: '90px' }}>Remove</th>
+                </tr>
+              </thead>
+              <tbody>
+                {albums.map((album) => (
+                  <tr key={album.id} className="song-table-row">
+                    <td>#{album.id}</td>
+                    <td className="row-title-cell">
+                      <img src={album.coverUrl} alt={album.name} className="table-row-thumb" />
+                      <strong>{album.name}</strong>
+                    </td>
+                    <td>{album.artist}</td>
+                    <td>{album.release_date || '—'}</td>
+                    <td>#{album.creator_id}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="row-action-icon text-red"
+                        title="Delete album"
+                        onClick={() => handleDeleteAlbum(album)}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -297,7 +407,7 @@ export const AdminDashboardView = () => {
           <div className="section-header-row">
             <div>
               <h3 className="section-title">API Server & Infrastructure Health</h3>
-              <p className="section-subtitle">Real-time status of backend services and database connection</p>
+              <p className="section-subtitle">Real-time status of FastAPI endpoints</p>
             </div>
           </div>
 
@@ -309,10 +419,10 @@ export const AdminDashboardView = () => {
                 <span className={`status-badge ${backendHealth}`}>{backendHealth.toUpperCase()}</span>
               </div>
               <ul className="health-specs">
-                <li>Host: <code>http://localhost:8000</code></li>
+                <li>Proxy Target: <code>http://127.0.0.1:8000</code></li>
                 <li>Health Endpoint: <code>/health</code></li>
                 <li>Status: <strong>{backendHealth === 'online' ? 'healthy' : 'offline'}</strong></li>
-                <li>App Title: <strong>{rootData?.message || 'Music Streaming API'}</strong></li>
+                <li>Root Message: <strong>{rootData?.message || 'Music Streaming API'}</strong></li>
               </ul>
             </div>
 
@@ -323,24 +433,26 @@ export const AdminDashboardView = () => {
                 <span className="status-badge online">ACTIVE</span>
               </div>
               <ul className="health-specs">
-                <li>Algorithm: <code>HS256</code></li>
-                <li>Token Scheme: <code>Bearer</code></li>
-                <li>Protected Routes: <code>/api/v1/auth/me</code></li>
-                <li>Roles Supported: <code>ADMIN, CREATOR, USER</code></li>
+                <li>Scheme: <code>HTTPBearer</code></li>
+                <li>Auth Routes: <code>/api/v1/auth/*</code></li>
+                <li>Profile Routes: <code>/api/v1/users/profile</code>, <code>/api/v1/creators/profile</code></li>
+                <li>Roles: <code>ADMIN, CREATOR, USER</code></li>
               </ul>
             </div>
 
             <div className="health-card">
               <div className="health-card-header">
                 <Activity size={22} color="#a855f7" />
-                <h4>Database Engine</h4>
-                <span className="status-badge online">CONNECTED</span>
+                <h4>Media & Catalog APIs</h4>
+                <span className={`status-badge ${backendHealth}`}>
+                  {backendHealth === 'online' ? 'CONNECTED' : 'UNREACHABLE'}
+                </span>
               </div>
               <ul className="health-specs">
-                <li>Engine: <code>PostgreSQL / Supabase AWS pooler</code></li>
-                <li>ORM: <code>SQLAlchemy 2.0 mapped_column</code></li>
-                <li>Users Table: <code>users</code></li>
-                <li>Session Pooling: <code>Active</code></li>
+                <li>Albums: <code>/api/v1/albums</code></li>
+                <li>Songs: <code>/api/v1/songs</code></li>
+                <li>Audio Upload: <code>POST /api/v1/songs/{'{id}'}/audio</code></li>
+                <li>Signed Playback: <code>GET /api/v1/songs/{'{id}'}/playback-url</code></li>
               </ul>
             </div>
           </div>

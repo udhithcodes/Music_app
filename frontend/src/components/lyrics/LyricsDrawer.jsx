@@ -53,7 +53,12 @@ export const LyricsDrawer = () => {
                 <div className="meta-tags">
                   <span className="meta-pill">{currentSong.genre}</span>
                   <span className="meta-pill">{currentSong.albumName}</span>
-                  <span className="meta-pill">★ {currentSong.rating.toFixed(1)}</span>
+                  {currentSong.rating > 0 && (
+                    <span className="meta-pill">★ {currentSong.rating.toFixed(1)}</span>
+                  )}
+                  <span className="meta-pill">
+                    {currentSong.hasAudio ? 'MP3 Ready' : 'No MP3'}
+                  </span>
                 </div>
               </div>
             </div>
@@ -73,4 +78,3 @@ export const LyricsDrawer = () => {
     </div>
   );
 };
-

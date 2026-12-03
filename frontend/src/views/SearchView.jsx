@@ -16,23 +16,30 @@ import {
 
 export const SearchView = ({ searchQuery, setSearchQuery }) => {
   const { songs, albums } = useMusicData();
-  const { currentSong, isPlaying, playSong, togglePlay, setRateModalSong, setFlagModalSong, setPlaylistModalSong, toggleLyrics } = usePlayer();
+  const {
+    currentSong,
+    isPlaying,
+    playSong,
+    togglePlay,
+    setRateModalSong,
+    setFlagModalSong,
+    setPlaylistModalSong,
+    setAlbumModalId,
+    toggleLyrics,
+  } = usePlayer();
 
   const [selectedGenre, setSelectedGenre] = useState('ALL');
   const [minRating, setMinRating] = useState(0);
-  const [sortBy, setSortBy] = useState('rating'); // 'rating' | 'newest' | 'title' | 'duration'
+  const [sortBy, setSortBy] = useState('newest'); // 'newest' | 'rating' | 'title' | 'duration'
 
-  // Extract unique genres
   const genres = useMemo(() => {
-    const set = new Set(songs.map((s) => s.genre));
+    const set = new Set(songs.map((s) => s.genre).filter(Boolean));
     return ['ALL', ...Array.from(set)];
   }, [songs]);
 
-  // Filtered & sorted songs
   const filteredSongs = useMemo(() => {
     return songs
       .filter((song) => {
-        // Query match
         const q = searchQuery.toLowerCase().trim();
         const matchesQuery =
           !q ||
@@ -42,24 +49,22 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
           song.genre.toLowerCase().includes(q) ||
           (song.lyrics && song.lyrics.toLowerCase().includes(q));
 
-        // Genre match
-        const matchesGenre = selectedGenre === 'ALL' || song.genre.toLowerCase() === selectedGenre.toLowerCase();
+        const matchesGenre =
+          selectedGenre === 'ALL' || song.genre.toLowerCase() === selectedGenre.toLowerCase();
 
-        // Rating match
-        const matchesRating = song.rating >= minRating;
+        const matchesRating = minRating === 0 || song.rating >= minRating;
 
         return matchesQuery && matchesGenre && matchesRating;
       })
       .sort((a, b) => {
         if (sortBy === 'rating') return b.rating - a.rating;
-        if (sortBy === 'newest') return new Date(b.dateCreated) - new Date(a.dateCreated);
+        if (sortBy === 'newest') return new Date(b.created_at || b.dateCreated) - new Date(a.created_at || a.dateCreated);
         if (sortBy === 'title') return a.name.localeCompare(b.name);
         if (sortBy === 'duration') return b.duration - a.duration;
         return 0;
       });
   }, [songs, searchQuery, selectedGenre, minRating, sortBy]);
 
-  // Filtered albums based on search query
   const filteredAlbums = useMemo(() => {
     if (!searchQuery.trim()) return [];
     const q = searchQuery.toLowerCase().trim();
@@ -67,12 +72,12 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
       (a) =>
         a.name.toLowerCase().includes(q) ||
         a.artist.toLowerCase().includes(q) ||
-        a.genre.toLowerCase().includes(q)
+        (a.description && a.description.toLowerCase().includes(q))
     );
   }, [albums, searchQuery]);
 
   const formatTime = (secs) => {
-    if (!secs) return '3:00';
+    if (!secs) return '0:00';
     const m = Math.floor(secs / 60);
     const s = Math.floor(secs % 60);
     return `${m}:${s < 10 ? '0' : ''}${s}`;
@@ -89,7 +94,7 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
           <Search size={22} className="big-search-icon" />
           <input
             type="text"
-            placeholder="Type artist, song, lyrics (e.g. 'rain', 'Luna', 'monsoon')..."
+            placeholder="Type artist, song, album, genre, or lyrics..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             autoFocus
@@ -107,7 +112,6 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
 
         {/* Filter Controls Row */}
         <div className="filters-control-bar">
-          {/* Genre chips */}
           <div className="filter-group">
             <span className="filter-label"><Filter size={14} /> Genre:</span>
             <div className="filter-pills-row">
@@ -124,7 +128,6 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
             </div>
           </div>
 
-          {/* Rating Filter */}
           <div className="filter-group">
             <span className="filter-label"><Star size={14} /> Rating:</span>
             <div className="filter-pills-row">
@@ -146,7 +149,6 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
             </div>
           </div>
 
-          {/* Sort By */}
           <div className="filter-group sort-group">
             <span className="filter-label"><SlidersHorizontal size={14} /> Sort:</span>
             <select
@@ -154,8 +156,8 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
               onChange={(e) => setSortBy(e.target.value)}
               className="sort-select"
             >
-              <option value="rating">Highest Rated</option>
               <option value="newest">Recently Added</option>
+              <option value="rating">Highest Rated</option>
               <option value="title">Title (A-Z)</option>
               <option value="duration">Longest Duration</option>
             </select>
@@ -163,7 +165,7 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
         </div>
       </div>
 
-      {/* Matching Albums section if search query is active */}
+      {/* Matching Albums section */}
       {filteredAlbums.length > 0 && (
         <section className="search-section">
           <h3 className="section-title">Matching Albums ({filteredAlbums.length})</h3>
@@ -171,15 +173,22 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
             {filteredAlbums.map((album) => {
               const albumSongs = songs.filter((s) => s.albumId === album.id);
               return (
-                <div key={album.id} className="album-card">
+                <div
+                  key={album.id}
+                  className="album-card"
+                  onClick={() => setAlbumModalId(album.id)}
+                >
                   <div className="album-cover-wrap">
                     <img src={album.coverUrl} alt={album.name} />
                     <button
                       type="button"
                       className="card-play-fab"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         if (albumSongs.length > 0) {
                           playSong(albumSongs[0], albumSongs);
+                        } else {
+                          setAlbumModalId(album.id);
                         }
                       }}
                     >
@@ -188,7 +197,7 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
                   </div>
                   <div className="album-info">
                     <h4 className="album-name">{album.name}</h4>
-                    <p className="album-artist">{album.artist} • {album.genre}</p>
+                    <p className="album-artist">{album.artist} • {album.releaseYear}</p>
                     <span className="album-track-count">{albumSongs.length} Tracks</span>
                   </div>
                 </div>
@@ -282,8 +291,8 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
                           title="Rate this track"
                         >
                           <Star size={14} fill="#fbbf24" color="#fbbf24" />
-                          <span>{song.rating.toFixed(1)}</span>
-                          <span className="count-sub">({song.ratingCount})</span>
+                          <span>{song.rating > 0 ? song.rating.toFixed(1) : 'Rate'}</span>
+                          {song.ratingCount > 0 && <span className="count-sub">({song.ratingCount})</span>}
                         </button>
                       </td>
 
@@ -331,4 +340,3 @@ export const SearchView = ({ searchQuery, setSearchQuery }) => {
     </div>
   );
 };
-

@@ -12,6 +12,7 @@ import { AuthModal } from './components/modals/AuthModal';
 import { RatingModal } from './components/modals/RatingModal';
 import { FlagModal } from './components/modals/FlagModal';
 import { PlaylistModal } from './components/modals/PlaylistModal';
+import { AlbumDetailModal } from './components/modals/AlbumDetailModal';
 
 import { HomeView } from './views/HomeView';
 import { SearchView } from './views/SearchView';
@@ -73,6 +74,7 @@ function MainLayout() {
       <RatingModal />
       <FlagModal />
       <PlaylistModal />
+      <AlbumDetailModal />
     </div>
   );
 }

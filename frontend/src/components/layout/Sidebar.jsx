@@ -94,7 +94,7 @@ export const Sidebar = ({ currentView, setCurrentView }) => {
         </button>
 
         {/* Creator Studio Link */}
-        {(role === 'CREATOR' || role === 'ADMIN') && (
+        {role === 'CREATOR' && (
           <>
             <div className="nav-section-title">Creator Hub</div>
             <button
@@ -162,7 +162,7 @@ export const Sidebar = ({ currentView, setCurrentView }) => {
             <Sparkles size={16} color="#38bdf8" />
             <span>Join BeatStream</span>
           </div>
-          <p>Sign in to save your playlists, rate tracks, and unlock creator uploads.</p>
+          <p>Sign in to stream MP3 tracks, save playlists, and unlock creator uploads.</p>
           <button
             type="button"
             className="cta-button"
@@ -175,4 +175,3 @@ export const Sidebar = ({ currentView, setCurrentView }) => {
     </aside>
   );
 };
-

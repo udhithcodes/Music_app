@@ -44,7 +44,13 @@ export const RatingModal = () => {
           </div>
           <h3>Rate this Track</h3>
           <p className="modal-subtitle">
-            Community rating: <strong>★ {rateModalSong.rating.toFixed(1)}</strong> ({rateModalSong.ratingCount} reviews)
+            {rateModalSong.ratingCount > 0 ? (
+              <>
+                Community rating: <strong>★ {rateModalSong.rating.toFixed(1)}</strong> ({rateModalSong.ratingCount} reviews)
+              </>
+            ) : (
+              'No ratings yet — be the first to rate!'
+            )}
           </p>
         </div>
 

@@ -17,6 +17,7 @@ export const Navbar = ({ currentView, setCurrentView, searchQuery, setSearchQuer
   const { user, isAuthenticated, role, logout, openAuthModal, backendHealth, checkHealth } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [healthTooltip, setHealthTooltip] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const getRoleBadge = (userRole) => {
     switch (userRole) {
@@ -30,6 +31,7 @@ export const Navbar = ({ currentView, setCurrentView, searchQuery, setSearchQuer
   };
 
   const badge = getRoleBadge(role);
+  const showAvatarImg = user?.avatar_url && !avatarFailed;
 
   return (
     <header className="app-navbar">
@@ -90,7 +92,10 @@ export const Navbar = ({ currentView, setCurrentView, searchQuery, setSearchQuer
                 )}
                 <strong>FastAPI Service: {backendHealth.toUpperCase()}</strong>
               </div>
-              <p>Endpoints: <code>/api/v1/auth/*</code>, <code>/health</code></p>
+              <p>
+                Routes: <code>/api/v1/auth</code>, <code>/users</code>, <code>/creators</code>,{' '}
+                <code>/albums</code>, <code>/songs</code>
+              </p>
               <button
                 type="button"
                 className="recheck-btn"
@@ -114,10 +119,19 @@ export const Navbar = ({ currentView, setCurrentView, searchQuery, setSearchQuer
               onClick={() => setShowUserMenu((v) => !v)}
             >
               <div className="user-avatar-circle">
-                {user.username.slice(0, 2).toUpperCase()}
+                {showAvatarImg ? (
+                  <img
+                    src={user.avatar_url}
+                    alt={user.username}
+                    className="user-avatar-img"
+                    onError={() => setAvatarFailed(true)}
+                  />
+                ) : (
+                  user.username.slice(0, 2).toUpperCase()
+                )}
               </div>
               <div className="user-meta-text">
-                <span className="user-name">{user.username}</span>
+                <span className="user-name">{user.full_name || user.username}</span>
                 <span className={`role-pill-badge ${badge.className}`}>
                   {badge.icon} {badge.label}
                 </span>
@@ -140,7 +154,7 @@ export const Navbar = ({ currentView, setCurrentView, searchQuery, setSearchQuer
                 >
                   <User size={16} /> My Profile & Info
                 </button>
-                {role === 'CREATOR' || role === 'ADMIN' ? (
+                {role === 'CREATOR' && (
                   <button
                     type="button"
                     className="menu-item-btn"
@@ -148,7 +162,7 @@ export const Navbar = ({ currentView, setCurrentView, searchQuery, setSearchQuer
                   >
                     <Palette size={16} /> Creator Studio
                   </button>
-                ) : null}
+                )}
                 {role === 'ADMIN' && (
                   <button
                     type="button"
@@ -193,4 +207,3 @@ export const Navbar = ({ currentView, setCurrentView, searchQuery, setSearchQuer
     </header>
   );
 };
-

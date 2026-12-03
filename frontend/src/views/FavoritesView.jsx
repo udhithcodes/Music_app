@@ -103,7 +103,7 @@ export const FavoritesView = () => {
                         }}
                       >
                         <Star size={14} fill="#fbbf24" color="#fbbf24" />
-                        <span>{song.rating.toFixed(1)}</span>
+                        <span>{song.rating > 0 ? song.rating.toFixed(1) : 'Rate'}</span>
                       </button>
                     </td>
 
