@@ -119,15 +119,15 @@ export const AlbumDetailModal = () => {
                 </div>
               ) : (
                 <div className="songs-table-container">
-                  <table className="songs-table">
+                  <table className="songs-table responsive-track-table">
                     <thead>
                       <tr>
-                        <th style={{ width: '40px' }}>#</th>
-                        <th>Title</th>
-                        <th>Genre</th>
-                        <th>Audio</th>
-                        <th><Clock size={15} /></th>
-                        <th style={{ width: '90px' }}>Actions</th>
+                        <th className="col-index" style={{ width: '40px' }}>#</th>
+                        <th className="col-title">Title</th>
+                        <th className="col-genre">Genre</th>
+                        <th className="col-audio">Audio</th>
+                        <th className="col-duration"><Clock size={15} /></th>
+                        <th className="col-actions" style={{ width: '90px' }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -139,7 +139,7 @@ export const AlbumDetailModal = () => {
                             className={`song-table-row ${currentSong?.id === song.id ? 'active' : ''}`}
                             onClick={() => playSong(song, albumSongs)}
                           >
-                            <td className="row-index">
+                            <td className="row-index col-index">
                               <span className="index-num">{idx + 1}</span>
                               <button
                                 type="button"
@@ -156,19 +156,21 @@ export const AlbumDetailModal = () => {
                                 {isThisPlaying ? <Pause size={14} /> : <Play size={14} />}
                               </button>
                             </td>
-                            <td className="row-title-cell">
-                              <div className="song-name-text">{song.name}</div>
+                            <td className="row-title-cell col-title">
+                              <div className="row-title-text-wrap">
+                                <div className="song-name-text">{song.name}</div>
+                              </div>
                             </td>
-                            <td><span className="meta-pill">{song.genre}</span></td>
-                            <td>
+                            <td className="row-genre-cell col-genre"><span className="meta-pill">{song.genre}</span></td>
+                            <td className="col-audio">
                               {song.hasAudio ? (
                                 <span className="status-ok-pill">MP3</span>
                               ) : (
                                 <span className="meta-pill">No MP3</span>
                               )}
                             </td>
-                            <td className="row-duration-cell">{formatTime(song.duration)}</td>
-                            <td className="row-actions-cell" onClick={(e) => e.stopPropagation()}>
+                            <td className="row-duration-cell col-duration">{formatTime(song.duration)}</td>
+                            <td className="row-actions-cell col-actions" onClick={(e) => e.stopPropagation()}>
                               <button
                                 type="button"
                                 className="row-action-icon"

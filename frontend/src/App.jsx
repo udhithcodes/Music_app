@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { MusicDataProvider } from './context/MusicDataContext';
-import { PlayerProvider } from './context/PlayerContext';
+import { PlayerProvider, usePlayer } from './context/PlayerContext';
 
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
+import { MobileNav } from './components/layout/MobileNav';
 import { BottomPlayer } from './components/player/BottomPlayer';
 import { LyricsDrawer } from './components/lyrics/LyricsDrawer';
 
@@ -27,6 +28,18 @@ import './App.css';
 function MainLayout() {
   const [currentView, setCurrentView] = useState('home'); // 'home' | 'search' | 'playlists' | 'favorites' | 'creator' | 'admin' | 'profile'
   const [searchQuery, setSearchQuery] = useState('');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const { currentSong } = usePlayer();
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileSidebarOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const renderView = () => {
     switch (currentView) {
@@ -50,8 +63,13 @@ function MainLayout() {
   };
 
   return (
-    <div className="app-shell">
-      <Sidebar currentView={currentView} setCurrentView={setCurrentView} />
+    <div className={`app-shell ${currentSong ? 'has-active-player' : ''}`}>
+      <Sidebar
+        currentView={currentView}
+        setCurrentView={setCurrentView}
+        isOpen={mobileSidebarOpen}
+        onClose={() => setMobileSidebarOpen(false)}
+      />
 
       <div className="app-main-pane">
         <Navbar
@@ -59,6 +77,7 @@ function MainLayout() {
           setCurrentView={setCurrentView}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
+          onToggleMobileMenu={() => setMobileSidebarOpen((prev) => !prev)}
         />
 
         <main className="app-content-area">
@@ -68,6 +87,7 @@ function MainLayout() {
 
       <LyricsDrawer />
       <BottomPlayer />
+      <MobileNav currentView={currentView} setCurrentView={setCurrentView} />
 
       {/* Global Modals */}
       <AuthModal />

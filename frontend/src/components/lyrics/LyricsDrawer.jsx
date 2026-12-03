@@ -1,10 +1,19 @@
 import { usePlayer } from '../../context/PlayerContext';
 import { X, Mic2, Music, Copy, Check } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export const LyricsDrawer = () => {
   const { currentSong, lyricsOpen, setLyricsOpen } = usePlayer();
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!lyricsOpen) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setLyricsOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [lyricsOpen, setLyricsOpen]);
 
   if (!lyricsOpen) return null;
 
@@ -17,7 +26,7 @@ export const LyricsDrawer = () => {
 
   return (
     <div className="lyrics-drawer-overlay" onClick={() => setLyricsOpen(false)}>
-      <div className="lyrics-drawer" onClick={(e) => e.stopPropagation()}>
+      <div className="lyrics-drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Lyrics and Song Details">
         <div className="lyrics-drawer-header">
           <div className="drawer-title-group">
             <Mic2 size={20} color="#a855f7" />
@@ -37,6 +46,7 @@ export const LyricsDrawer = () => {
               type="button"
               className="drawer-close-btn"
               onClick={() => setLyricsOpen(false)}
+              aria-label="Close lyrics"
             >
               <X size={20} />
             </button>

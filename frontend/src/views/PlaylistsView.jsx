@@ -129,14 +129,14 @@ export const PlaylistsView = () => {
             </div>
           ) : (
             <div className="songs-table-container">
-              <table className="songs-table">
+              <table className="songs-table responsive-track-table">
                 <thead>
                   <tr>
-                    <th style={{ width: '40px' }}>#</th>
-                    <th>Title</th>
-                    <th>Album</th>
-                    <th><Clock size={16} /></th>
-                    <th style={{ width: '80px' }}>Remove</th>
+                    <th className="col-index" style={{ width: '40px' }}>#</th>
+                    <th className="col-title">Title</th>
+                    <th className="col-album">Album</th>
+                    <th className="col-duration"><Clock size={16} /></th>
+                    <th className="col-actions" style={{ width: '80px' }}>Remove</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -148,7 +148,7 @@ export const PlaylistsView = () => {
                         className={`song-table-row ${currentSong?.id === song.id ? 'active' : ''}`}
                         onClick={() => playSong(song, playlistSongs)}
                       >
-                        <td className="row-index">
+                        <td className="row-index col-index">
                           <span className="index-num">{idx + 1}</span>
                           <button
                             type="button"
@@ -166,18 +166,18 @@ export const PlaylistsView = () => {
                           </button>
                         </td>
 
-                        <td className="row-title-cell">
+                        <td className="row-title-cell col-title">
                           <img src={song.coverUrl} alt={song.name} className="table-row-thumb" />
-                          <div>
+                          <div className="row-title-text-wrap">
                             <div className="song-name-text">{song.name}</div>
                             <div className="song-artist-text">{song.artist}</div>
                           </div>
                         </td>
 
-                        <td className="row-album-cell">{song.albumName}</td>
-                        <td className="row-duration-cell">{formatTime(song.duration)}</td>
+                        <td className="row-album-cell col-album">{song.albumName}</td>
+                        <td className="row-duration-cell col-duration">{formatTime(song.duration)}</td>
 
-                        <td className="row-actions-cell" onClick={(e) => e.stopPropagation()}>
+                        <td className="row-actions-cell col-actions" onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
                             className="row-action-icon text-red"

@@ -517,16 +517,16 @@ export const CreatorStudioView = () => {
           </div>
         ) : (
           <div className="songs-table-container">
-            <table className="songs-table">
+            <table className="songs-table responsive-track-table studio-songs-table">
               <thead>
                 <tr>
-                  <th style={{ width: '40px' }}>Play</th>
-                  <th>Track</th>
-                  <th>Album</th>
-                  <th>Genre</th>
-                  <th>Duration</th>
-                  <th>Audio File</th>
-                  <th style={{ width: '150px' }}>Actions</th>
+                  <th className="col-play-action" style={{ width: '40px' }}>Play</th>
+                  <th className="col-title">Track</th>
+                  <th className="col-album">Album</th>
+                  <th className="col-genre">Genre</th>
+                  <th className="col-duration">Duration</th>
+                  <th className="col-audio">Audio File</th>
+                  <th className="col-actions" style={{ width: '150px' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -534,7 +534,7 @@ export const CreatorStudioView = () => {
                   const isThisPlaying = currentSong?.id === song.id && isPlaying;
                   return (
                     <tr key={song.id} className="song-table-row">
-                      <td>
+                      <td className="col-play-action">
                         <button
                           type="button"
                           className="row-play-btn inline-btn"
@@ -550,20 +550,20 @@ export const CreatorStudioView = () => {
                         </button>
                       </td>
 
-                      <td className="row-title-cell">
+                      <td className="row-title-cell col-title">
                         <img src={song.coverUrl} alt={song.name} className="table-row-thumb" />
-                        <div>
+                        <div className="row-title-text-wrap">
                           <div className="song-name-text">{song.name}</div>
                           <div className="song-artist-text">{song.artist}</div>
                         </div>
                       </td>
 
-                      <td className="row-album-cell">{song.albumName}</td>
-                      <td className="row-genre-cell">
+                      <td className="row-album-cell col-album">{song.albumName}</td>
+                      <td className="row-genre-cell col-genre">
                         <span className="meta-pill">{song.genre}</span>
                       </td>
-                      <td className="row-duration-cell">{formatTime(song.duration)}</td>
-                      <td>
+                      <td className="row-duration-cell col-duration">{formatTime(song.duration)}</td>
+                      <td className="col-audio">
                         {song.hasAudio ? (
                           <span className="status-ok-pill">MP3 Ready</span>
                         ) : (
@@ -581,7 +581,7 @@ export const CreatorStudioView = () => {
                         )}
                       </td>
 
-                      <td className="row-actions-cell">
+                      <td className="row-actions-cell col-actions">
                         <button
                           type="button"
                           className="row-action-icon"

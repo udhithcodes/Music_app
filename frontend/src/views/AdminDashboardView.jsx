@@ -301,43 +301,46 @@ export const AdminDashboardView = () => {
           </div>
 
           <div className="songs-table-container mb-4">
-            <table className="songs-table">
+            <table className="songs-table responsive-track-table admin-responsive-table">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Track Title</th>
-                  <th>Artist</th>
-                  <th>Album</th>
-                  <th>Audio</th>
-                  <th>Flagged</th>
-                  <th style={{ width: '90px' }}>Remove</th>
+                  <th className="col-id">ID</th>
+                  <th className="col-title">Track Title</th>
+                  <th className="col-artist">Artist</th>
+                  <th className="col-album">Album</th>
+                  <th className="col-audio">Audio</th>
+                  <th className="col-flag">Flagged</th>
+                  <th className="col-actions" style={{ width: '90px' }}>Remove</th>
                 </tr>
               </thead>
               <tbody>
                 {songs.map((song) => (
                   <tr key={song.id} className="song-table-row">
-                    <td>#{song.id}</td>
-                    <td className="row-title-cell">
+                    <td className="col-id">#{song.id}</td>
+                    <td className="row-title-cell col-title">
                       <img src={song.coverUrl} alt={song.name} className="table-row-thumb" />
-                      <strong>{song.name}</strong>
+                      <div className="row-title-text-wrap">
+                        <strong className="song-name-text">{song.name}</strong>
+                        <span className="song-artist-text mobile-only-artist">{song.artist}</span>
+                      </div>
                     </td>
-                    <td>{song.artist}</td>
-                    <td>{song.albumName}</td>
-                    <td>
+                    <td className="col-artist">{song.artist}</td>
+                    <td className="row-album-cell col-album">{song.albumName}</td>
+                    <td className="col-audio">
                       {song.hasAudio ? (
                         <span className="status-ok-pill">MP3</span>
                       ) : (
                         <span className="meta-pill">None</span>
                       )}
                     </td>
-                    <td>
+                    <td className="col-flag">
                       {song.flagged ? (
                         <span className="status-flag-pill">Flagged</span>
                       ) : (
                         <span className="status-ok-pill">Clean</span>
                       )}
                     </td>
-                    <td>
+                    <td className="row-actions-cell col-actions">
                       <button
                         type="button"
                         className="row-action-icon text-red"
@@ -361,29 +364,32 @@ export const AdminDashboardView = () => {
           </div>
 
           <div className="songs-table-container">
-            <table className="songs-table">
+            <table className="songs-table responsive-track-table admin-responsive-table">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Album Name</th>
-                  <th>Artist</th>
-                  <th>Release Date</th>
-                  <th>Creator ID</th>
-                  <th style={{ width: '90px' }}>Remove</th>
+                  <th className="col-id">ID</th>
+                  <th className="col-title">Album Name</th>
+                  <th className="col-artist">Artist</th>
+                  <th className="col-date">Release Date</th>
+                  <th className="col-creator">Creator ID</th>
+                  <th className="col-actions" style={{ width: '90px' }}>Remove</th>
                 </tr>
               </thead>
               <tbody>
                 {albums.map((album) => (
                   <tr key={album.id} className="song-table-row">
-                    <td>#{album.id}</td>
-                    <td className="row-title-cell">
+                    <td className="col-id">#{album.id}</td>
+                    <td className="row-title-cell col-title">
                       <img src={album.coverUrl} alt={album.name} className="table-row-thumb" />
-                      <strong>{album.name}</strong>
+                      <div className="row-title-text-wrap">
+                        <strong className="song-name-text">{album.name}</strong>
+                        <span className="song-artist-text mobile-only-artist">{album.artist}</span>
+                      </div>
                     </td>
-                    <td>{album.artist}</td>
-                    <td>{album.release_date || '—'}</td>
-                    <td>#{album.creator_id}</td>
-                    <td>
+                    <td className="col-artist">{album.artist}</td>
+                    <td className="col-date">{album.release_date || '—'}</td>
+                    <td className="col-creator">#{album.creator_id}</td>
+                    <td className="row-actions-cell col-actions">
                       <button
                         type="button"
                         className="row-action-icon text-red"
